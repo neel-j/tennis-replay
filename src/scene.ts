@@ -13,7 +13,8 @@ export async function createScene(canvas: HTMLCanvasElement) {
   canvas.dataset.backend = renderer.backend.constructor.name
   const camera = new T.PerspectiveCamera(31, 1, 0.1, 300)
   const controls = new OrbitControls(camera, canvas)
-  controls.maxPolarAngle = Math.PI * 0.48
+  controls.maxPolarAngle = Math.PI * 0.458
+  controls.rotateSpeed = 0.6
   controls.minDistance = 3
   controls.maxDistance = 160
   controls.screenSpacePanning = false
@@ -39,7 +40,11 @@ export async function createScene(canvas: HTMLCanvasElement) {
     if (camera.aspect < 1.1 && index === 0) dir.set(0.32, 0.94, 1).normalize()
     const start = camera.position.clone().sub(controls.target)
     const target = controls.target.clone()
-    const center = new V(0, 0.22, 0)
+    // Keep the orbit pivot on the court. Frame the slab with lens shift
+    // instead of moving the pivot below ground at oblique angles.
+    const center = new V(0, 0.36, 0)
+    const startOffset = camera.view?.offsetY ?? 0
+    let offset = 0
     const right = new V().crossVectors(camera.up, dir).normalize()
     const up = new V().crossVectors(dir, right)
     const tan = Math.tan((camera.fov * Math.PI) / 360)
@@ -48,7 +53,7 @@ export async function createScene(canvas: HTMLCanvasElement) {
     const corners = []
     for (const x of [-9.1, 9.1])
       for (const z of [-18.1, 18.1]) {
-        const pt = new V(x, -0.5, z)
+        const pt = new V(x, -0.5, z).sub(center)
         corners.push([pt.dot(right), pt.dot(up), pt.dot(dir)])
       }
     const pad = Math.min(0.21, 63 / canvas.clientHeight)
@@ -61,14 +66,14 @@ export async function createScene(canvas: HTMLCanvasElement) {
         wide = true
       for (const [x, y, depth] of corners) {
         const half = (r - depth) * tan
-        low = Math.max(low, y - half * 0.9)
-        high = Math.min(high, y + half * (1 - 2 * pad))
+        low = Math.max(low, -1 + 2 * pad - y / half)
+        high = Math.min(high, 0.86 - y / half)
         if (Math.abs(x) > half * camera.aspect * 0.93) wide = false
       }
       if (low > high || !wide) lo = r
       else {
         d = r
-        center.copy(up).multiplyScalar((low + high) * 0.5)
+        offset = ((low + high) * canvas.clientHeight) / 4
       }
     }
     const initial = new T.Spherical().setFromVector3(start)
@@ -78,6 +83,8 @@ export async function createScene(canvas: HTMLCanvasElement) {
       const u = instant ? 1 : ease((now - time) / 530)
       const angle =
         T.MathUtils.euclideanModulo(final.theta - initial.theta + Math.PI, 2 * Math.PI) - Math.PI
+      const { clientWidth: w, clientHeight: h } = canvas
+      camera.setViewOffset(w, h, 0, T.MathUtils.lerp(startOffset, offset, u), w, h)
       controls.target.lerpVectors(target, center, u)
       camera.position
         .setFromSphericalCoords(
