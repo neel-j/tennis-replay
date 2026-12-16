@@ -18,7 +18,7 @@ A single image point determines a viewing ray. The court plane constrains a boun
 
 - `src/track.json` contains the contact and bounce frame indices and one row per frame at 60 fps. Row values are ball X/Y/Z, Sinner X/Z, Alcaraz X/Z in millimetres. The net centre is the origin. X points right, Y up and Z toward Sinner.
 - `src/center.json` holds the horizontal reference in pixels per frame. The projection is implemented in `src/rally.ts`.
-- `tests/observations.csv` contains 1,279 selected image detections, relative to the centre stripe horizontally and the image top vertically. Reprojection error on these in-fit samples is 3.6 pixels at the median and 9.9 pixels at the 95th percentile. These are fitting diagnostics, not independent measurements of 3D accuracy. Frames with missing or rejected detections are excluded.
+- `tests/observations.csv` contains 1,304 selected image points, including manual annotations near the opening graphics, relative to the centre stripe horizontally and the image top vertically. Reprojection error on these in-fit samples is 3.6 pixels at the median and 9.8 pixels at the 95th percentile. These are fitting diagnostics, not independent measurements of 3D accuracy. Frames with missing or rejected detections are excluded.
 
 ## Development
 

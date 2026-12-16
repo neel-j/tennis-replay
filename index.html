@@ -1,92 +1,150 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8"/>
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
-  <meta name="theme-color" content="#0b0d10"/>
-  <link rel="icon" href="./icon.svg">
-  <title>RallyScope · Sinner vs Alcaraz</title>
-</head>
-<body>
-  <main>
-    <header>
-      <div class="identity"><img src="./icon.svg" alt="">RallyScope</div>
-      <div class="match">
-        <h1>Sinner <span>vs</span> Alcaraz</h1>
-        <p>Miami Open 2023 <b>·</b> Semifinal</p>
-      </div>
-      <div class="options">
-        <button id="trail" aria-pressed="true" title="Show the current shot trajectory"><i data-icon="path"></i>Ball path<span class="switch"></span></button>
-        <button id="show" aria-pressed="true" title="Show match video"><i data-icon="video"></i>Video<span class="switch"></span></button>
-        <button id="help" aria-label="Controls and tracking details" title="Controls and tracking details"><i data-icon="help"></i></button>
-      </div>
-    </header>
-    <div id="stage">
-      <section id="world" aria-label="Interactive tennis court">
-        <canvas aria-label="3D rally. Drag to rotate, right-drag to pan and scroll to zoom."></canvas>
-        <div class="tag"><i data-icon="cube"></i>3D Replay</div>
-        <div id="zoom">
-          <button id="reset" title="Reset camera (R)" aria-label="Reset camera"><i data-icon="reset"></i></button>
-          <button id="plus" title="Zoom in (+)" aria-label="Zoom in"><i data-icon="plus"></i></button>
-          <button id="minus" title="Zoom out (−)" aria-label="Zoom out"><i data-icon="minus"></i></button>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#0b0d10" />
+    <link rel="icon" href="./icon.svg" />
+    <title>RallyScope · Sinner vs Alcaraz</title>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="identity"><img src="./icon.svg" alt="" />RallyScope</div>
+        <div class="match">
+          <h1>Sinner <span>vs</span> Alcaraz</h1>
+          <p>Miami Open 2023 <b>·</b> Semifinal</p>
         </div>
-        <div id="views" aria-label="Camera views">
-          <button aria-pressed="true"><i data-icon="perspective"></i>Perspective</button>
-          <button aria-pressed="false"><i data-icon="overhead"></i>Overhead</button>
-          <button aria-pressed="false"><i data-icon="side"></i>Sideline</button>
-          <button aria-pressed="false"><i data-icon="base"></i>Baseline</button>
+        <div class="options">
+          <button id="trail" aria-pressed="true" title="Show the current shot trajectory">
+            <i data-icon="path"></i>Ball path<span class="switch"></span>
+          </button>
+          <button id="show" aria-pressed="true" title="Show match video">
+            <i data-icon="video"></i>Video<span class="switch"></span>
+          </button>
+          <button
+            id="help"
+            aria-label="Controls and tracking details"
+            title="Controls and tracking details"
+          >
+            <i data-icon="help"></i>
+          </button>
         </div>
-        <div id="status">Loading court…</div>
-      </section>
-      <section id="film" aria-label="Match video">
-        <video muted playsinline preload="auto" src="./rally.mp4"></video>
-        <div id="dot" hidden></div>
-        <div class="tag"><i data-icon="video"></i>Match video</div>
-        <button id="compare" aria-pressed="false" title="Project the tracked ball onto the video" aria-label="Show tracking overlay"><i data-icon="track"></i></button>
-      </section>
-    </div>
-    <footer>
-      <div class="readout">
-        <div id="count">Shot <span id="num">01</span><span class="outof">/ 25</span></div>
-        <div id="desc"><strong id="name">Sinner</strong><span id="stroke">Serve</span></div>
+      </header>
+      <div id="stage">
+        <section id="world" aria-label="Interactive tennis court">
+          <canvas aria-label="3D rally. Drag to rotate, right-drag to pan and scroll to zoom."></canvas>
+          <div class="tag"><i data-icon="cube"></i>3D Replay</div>
+          <div id="zoom">
+            <button id="reset" title="Reset camera (R)" aria-label="Reset camera">
+              <i data-icon="reset"></i>
+            </button>
+            <button id="plus" title="Zoom in (+)" aria-label="Zoom in"><i data-icon="plus"></i></button>
+            <button id="minus" title="Zoom out (−)" aria-label="Zoom out">
+              <i data-icon="minus"></i>
+            </button>
+          </div>
+          <div id="views" aria-label="Camera views">
+            <button aria-pressed="true"><i data-icon="perspective"></i>Perspective</button>
+            <button aria-pressed="false"><i data-icon="overhead"></i>Overhead</button>
+            <button aria-pressed="false"><i data-icon="side"></i>Sideline</button>
+            <button aria-pressed="false"><i data-icon="base"></i>Baseline</button>
+          </div>
+          <div id="status">Loading court…</div>
+        </section>
+        <section id="film" aria-label="Match video">
+          <video muted playsinline preload="auto" src="./rally.mp4"></video>
+          <div id="dot" hidden></div>
+          <div class="tag"><i data-icon="video"></i>Match video</div>
+          <button
+            id="compare"
+            aria-pressed="false"
+            title="Project the tracked ball onto the video"
+            aria-label="Show tracking overlay"
+          >
+            <i data-icon="track"></i>
+          </button>
+        </section>
       </div>
-      <div id="seek">
-        <div id="rail"><div id="fill"></div><div id="marks"></div><div id="thumb"></div></div>
-        <input type="range" min="0" step="any" value="0" aria-label="Rally time">
-        <output hidden></output>
-      </div>
-      <div class="transport">
-        <button id="loop" aria-pressed="false" title="Loop rally (L)" aria-label="Loop rally"><i data-icon="loop"></i></button>
-        <button id="prev" title="Previous shot (←)" aria-label="Previous shot"><i data-icon="prev"></i></button>
-        <button id="play" title="Play (Space)" aria-label="Play"><i data-icon="play"></i></button>
-        <button id="next" title="Next shot (→)" aria-label="Next shot"><i data-icon="next"></i></button>
-        <button id="restart" title="Restart (Home)" aria-label="Restart"><i data-icon="restart"></i></button>
-      </div>
-      <div id="time"><span id="now">0:00</span><span>/</span>0:32</div>
-      <div class="extras">
-        <button id="audio" title="Turn on spatial sound (M)" aria-label="Turn on spatial sound"><i data-icon="muted"></i></button>
-        <div id="rate"><button id="speed" aria-label="Playback speed" aria-expanded="false"><span>1×</span><i data-icon="down"></i></button><div id="speeds" hidden></div></div>
-        <button id="fullscreen" title="Fullscreen (F)" aria-label="Fullscreen"><i data-icon="full"></i></button>
-      </div>
-    </footer>
-  </main>
-  <dialog>
-    <button id="close" aria-label="Close"><i data-icon="close"></i></button>
-    <h2>Replay controls</h2>
-    <dl>
-      <dt>Rotate</dt><dd>Drag</dd>
-      <dt>Pan</dt><dd>Right-drag or two fingers</dd>
-      <dt>Zoom</dt><dd>Scroll, pinch or + / −</dd>
-      <dt>Play or pause</dt><dd>Space</dd>
-      <dt>Previous / next shot</dt><dd>← / →</dd>
-      <dt>Step one video frame</dt><dd>, / .</dd>
-      <dt>Camera views</dt><dd>1 – 4</dd>
-      <dt>Reset camera</dt><dd>R</dd>
-    </dl>
-    <h3>About the reconstruction</h3>
-    <p>The video starts after serve contact. The court lines calibrate the camera pan. Ball height, hidden motion and poses are fitted from a single view. The ball is enlarged for visibility. The path shows the current shot, including its bounce.</p>
-    <p>Use the crosshair on the video to compare the projected ball with the footage. Sound effects are synthesized.</p>
-  </dialog>
-  <script type="module" src="/src/main.ts"></script>
-</body>
+      <footer>
+        <div class="readout">
+          <div id="count">Shot <span id="num">01</span><span class="outof">/ 25</span></div>
+          <div id="desc"><strong id="name">Sinner</strong><span id="stroke">Serve</span></div>
+        </div>
+        <div id="seek">
+          <div id="rail">
+            <div id="fill"></div>
+            <div id="marks"></div>
+            <div id="thumb"></div>
+          </div>
+          <input type="range" min="0" step="any" value="0" aria-label="Rally time" />
+          <output hidden></output>
+        </div>
+        <div class="transport">
+          <button id="loop" aria-pressed="false" title="Loop rally (L)" aria-label="Loop rally">
+            <i data-icon="loop"></i>
+          </button>
+          <button id="prev" title="Previous shot (←)" aria-label="Previous shot">
+            <i data-icon="prev"></i>
+          </button>
+          <button id="play" title="Play (Space)" aria-label="Play"><i data-icon="play"></i></button>
+          <button id="next" title="Next shot (→)" aria-label="Next shot">
+            <i data-icon="next"></i>
+          </button>
+          <button id="restart" title="Restart (Home)" aria-label="Restart">
+            <i data-icon="restart"></i>
+          </button>
+        </div>
+        <div id="time"><span id="now">0:00</span><span>/</span>0:32</div>
+        <div class="extras">
+          <button id="audio" title="Turn on spatial sound (M)" aria-label="Turn on spatial sound">
+            <i data-icon="muted"></i>
+          </button>
+          <div id="rate">
+            <button id="speed" aria-label="Playback speed" aria-expanded="false">
+              <span>1×</span><i data-icon="down"></i>
+            </button>
+            <div id="speeds" hidden></div>
+          </div>
+          <button id="fullscreen" title="Fullscreen (F)" aria-label="Fullscreen">
+            <i data-icon="full"></i>
+          </button>
+        </div>
+      </footer>
+    </main>
+    <dialog>
+      <button id="close" aria-label="Close"><i data-icon="close"></i></button>
+      <h2>Replay controls</h2>
+      <dl>
+        <dt>Rotate</dt>
+        <dd>Drag</dd>
+        <dt>Pan</dt>
+        <dd>Right-drag or two fingers</dd>
+        <dt>Zoom</dt>
+        <dd>Scroll, pinch or + / −</dd>
+        <dt>Play or pause</dt>
+        <dd>Space</dd>
+        <dt>Previous / next shot</dt>
+        <dd>← / →</dd>
+        <dt>Step one video frame</dt>
+        <dd>, / .</dd>
+        <dt>Camera views</dt>
+        <dd>1 – 4</dd>
+        <dt>Reset camera</dt>
+        <dd>R</dd>
+      </dl>
+      <h3>About the reconstruction</h3>
+      <p>
+        The video starts after serve contact. The court lines calibrate the camera pan. Ball height,
+        hidden motion and poses are fitted from a single view. The ball is enlarged for visibility. The
+        path shows the current shot, including its bounce.
+      </p>
+      <p>
+        Use the crosshair on the video to compare the projected ball with the footage. Across 1,304
+        selected points the median difference is 3.6 pixels. This measures the fit to the footage.
+        Absolute 3D accuracy is unknown. Sound effects are synthesized.
+      </p>
+    </dialog>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
 </html>
